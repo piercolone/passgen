@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#16191c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PassGen">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Password per dominio</title>
+<style>
+/* VOICE: strumento di precisione, asciutto, da quadro comandi.
+   IDEA: una macchina duplicatrice di chiavi: stesso stampo (master) + stesso profilo (dominio) = stessa chiave.
+   PICTURE: il display del risultato, grande, con l'impronta della master accanto.
+   COLOUR and TYPE: pannello acciaio, nero, bianco, rosso allarme; Inter Tight + Inter, mono solo per la password.
+   LAYOUT: una colonna calma di input, il display risultato in alto sotto il titolo; due colonne sopra 900px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#ffffff,#22272b);--ink:light-dark(#0d0f11,#eef1f3);
+--mute:light-dark(#4c565e,#9aa5ad);--line:light-dark(#b9c2c9,#343b41);--red:#e8251a;--disp:#0d0f11;--dispInk:#f4f6f7}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.band{padding:max(clamp(20px,4vw,56px),env(safe-area-inset-top)) max(5vw,16px,env(safe-area-inset-right)) max(clamp(20px,4vw,56px),env(safe-area-inset-bottom)) max(5vw,16px,env(safe-area-inset-left));max-width:1240px;margin:0 auto}
+h1{font:700 clamp(30px,5vw,44px)/1.05 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 24px;max-width:62ch}
+.grid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.display{background:var(--disp);color:var(--dispInk);border-radius:14px;padding:22px 20px 18px;position:relative}
+.display .lab{font-size:13px;color:#9aa5ad;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pw{font:500 clamp(20px,3.6vw,30px)/1.3 ui-monospace,"SF Mono",Menlo,Consolas,monospace;word-break:break-all;margin:12px 0 16px;min-height:2.6em;letter-spacing:.02em}
+.pw.empty{color:#5d676f;font-family:system-ui,sans-serif;font-size:17px}
+.pw.hidden{filter:blur(9px);user-select:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+label:first-child{margin-top:0}
+.hint{font-weight:400;color:var(--mute);font-size:13px}
+input[type=text],input[type=password],input[type=number]{width:100%;font:16px system-ui,sans-serif;padding:11px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:light-dark(#f6f8f9,#1a1e21);color:var(--ink)}
+input:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.with{position:relative;display:flex;gap:8px;align-items:center}
+.fp{flex:none;width:96px;height:44px;border-radius:10px;border:1px solid var(--line);background:light-dark(#f6f8f9,#1a1e21);display:flex;align-items:center;justify-content:center}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+button{font:600 15px system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.go{background:var(--red);border-color:var(--red);color:#fff;flex:1 1 160px}
+.display button{background:#22272b;border-color:#3a4248;color:#f4f6f7}
+.display button.ok{background:#1e7a46;border-color:#1e7a46}
+.step{display:flex;align-items:center;gap:0}
+.step button{width:44px;padding:0}.step input{text-align:center;border-radius:0;border-left:0;border-right:0}
+.step button:first-child{border-radius:10px 0 0 10px}.step button:last-child{border-radius:0 10px 10px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:light-dark(#f6f8f9,#1a1e21);font-weight:500;font-size:15px;cursor:pointer}
+.chip input{width:18px;height:18px;accent-color:var(--red);margin:0}
+.dom{font-size:13px;color:var(--mute);margin-top:6px}.dom b{color:var(--ink);font-weight:600}
+.sites{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.sites button{font-weight:500;font-size:14px;border-radius:999px}
+.empty-s{color:var(--mute);font-size:14px}
+details{margin-top:20px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details p,details li{color:var(--mute);font-size:15px;max-width:70ch}
+code{font:14px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.busy{opacity:.6;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){.pw{transition:filter .2s}}
+</style>
+</head>
+<body>
+<main class="band">
+  <h1>Password derivate dal dominio</h1>
+  <p class="sub">Una sola password master, una password diversa per ogni sito. Niente viene salvato o inviato: la stessa combinazione rigenera sempre la stessa password, su qualsiasi dispositivo.</p>
+
+  <div class="grid">
+    <section>
+      <div class="display" aria-live="polite">
+        <div class="lab"><span id="forWhat">Password generata</span><span id="ver">algoritmo v1</span></div>
+        <div class="pw empty" id="out">Inserisci master e sito, poi genera.</div>
+        <div class="row">
+          <button id="copy" type="button" disabled>Copia</button>
+          <button id="toggle" type="button" disabled>Nascondi</button>
+          <button id="clear" type="button">Pulisci</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:20px">
+        <label>Siti ricordati <span class="hint">(solo impostazioni, mai password)</span></label>
+        <div class="sites" id="sites"></div>
+      </div>
+    </section>
+
+    <form class="card" id="f" autocomplete="off">
+      <label for="master">Password master <span class="hint">— controlla l'impronta: deve essere sempre la stessa</span></label>
+      <div class="with">
+        <input id="master" type="password" autocomplete="off" spellcheck="false">
+        <div class="fp" id="fp" title="Impronta della master" aria-label="Impronta della password master"></div>
+      </div>
+
+      <label for="site">Sito o URL</label>
+      <input id="site" type="text" inputmode="url" placeholder="es. https://www.amazon.it/login" spellcheck="false" autocapitalize="off">
+      <div class="dom" id="dom">Dominio usato: <b>—</b></div>
+      <label class="chip" style="margin-top:10px"><input type="checkbox" id="fullhost"> Usa l'host completo (sottodomini distinti)</label>
+
+      <label for="login">Username / email <span class="hint">(facoltativo, distingue più account sullo stesso sito)</span></label>
+      <input id="login" type="text" autocapitalize="off" spellcheck="false">
+
+      <div class="two">
+        <div>
+          <label for="len">Lunghezza</label>
+          <div class="step"><button type="button" data-s="len" data-d="-1" aria-label="Meno">−</button><input id="len" type="number" min="8" max="64" value="20"><button type="button" data-s="len" data-d="1" aria-label="Più">+</button></div>
+        </div>
+        <div>
+          <label for="ctr">Contatore <span class="hint">(+1 per cambiarla)</span></label>
+          <div class="step"><button type="button" data-s="ctr" data-d="-1" aria-label="Meno">−</button><input id="ctr" type="number" min="1" max="999" value="1"><button type="button" data-s="ctr" data-d="1" aria-label="Più">+</button></div>
+        </div>
+      </div>
+
+      <label>Caratteri</label>
+      <div class="chips">
+        <label class="chip"><input type="checkbox" id="c-l" checked> a–z</label>
+        <label class="chip"><input type="checkbox" id="c-u" checked> A–Z</label>
+        <label class="chip"><input type="checkbox" id="c-d" checked> 0–9</label>
+        <label class="chip"><input type="checkbox" id="c-s" checked> !#$%&amp;*+-=?@_</label>
+      </div>
+
+      <label class="chip" style="margin-top:14px"><input type="checkbox" id="remember" checked> Ricorda le impostazioni di questo sito su questo dispositivo</label>
+
+      <div class="row" style="margin-top:18px"><button class="go" id="go" type="submit">Genera</button></div>
+
+      <details>
+        <summary>Come funziona</summary>
+        <ol>
+          <li>Il sito viene ridotto al dominio registrabile (<code>login.amazon.it</code> → <code>amazon.it</code>), così sottodomini e percorsi diversi danno la stessa password.</li>
+          <li>Chiave = PBKDF2-SHA256(master, salt = <code>dpg-v1|dominio|username|contatore</code>, 600.000 iterazioni).</li>
+          <li>Da quella chiave HMAC-SHA256 produce un flusso di byte, convertito in caratteri senza bias (rejection sampling), con almeno un carattere per ogni classe scelta e un rimescolamento deterministico.</li>
+        </ol>
+        <p>Annota per ogni sito solo ciò che non è predefinito (contatore, lunghezza, classi): con master giusta e stessi parametri la password torna identica. Se un sito ti costringe a cambiarla, aumenta il contatore.</p>
+      </details>
+    </form>
+  </div>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const enc=new TextEncoder();
+const SETS={l:'abcdefghijklmnopqrstuvwxyz',u:'ABCDEFGHIJKLMNOPQRSTUVWXYZ',d:'0123456789',s:'!#$%&*+-=?@_'};
+const SL=new Set(['co.uk','org.uk','ac.uk','gov.uk','me.uk','ltd.uk','plc.uk','com.au','net.au','org.au','co.nz','co.jp','ne.jp','or.jp','com.br','com.ar','com.mx','com.tr','co.in','co.za','com.cn','com.hk','com.sg','co.kr','com.es','com.pl','co.il','com.ua']);
+let current='',hidden=false;
+
+function host(s){
+  s=(s||'').trim().toLowerCase();
+  s=s.replace(/^[a-z][a-z0-9+.-]*:\/\//,'').split(/[\/?#]/)[0].replace(/^.*@/,'').replace(/:\d+$/,'').replace(/\.+$/,'');
+  return s;
+}
+function domain(s,full){
+  const h=host(s);if(!h)return '';
+  if(full||/^[\d.]+$/.test(h)||h.includes(':'))return h.replace(/^www\./,'');
+  const p=h.split('.').filter(Boolean);
+  if(p.length<=2)return p.join('.');
+  return SL.has(p.slice(-2).join('.'))?p.slice(-3).join('.'):p.slice(-2).join('.');
+}
+
+async function pbkdf2(pw,salt,iter){
+  const k=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);
+  return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode(salt),iterations:iter},k,256));
+}
+async function stream(key,n){
+  const k=await crypto.subtle.importKey('raw',key,{name:'HMAC',hash:'SHA-256'},false,['sign']);
+  const out=new Uint8Array(n*32);
+  for(let i=0;i<n;i++)out.set(new Uint8Array(await crypto.subtle.sign('HMAC',k,enc.encode('dpg-v1-block-'+i))),i*32);
+  return out;
+}
+function picker(bytes){
+  let i=0;
+  return n=>{ // intero uniforme in [0,n) con n<=256
+    const lim=256-(256%n);
+    while(i<bytes.length){const b=bytes[i++];if(b<lim)return b%n;}
+    throw new Error('flusso esaurito');
+  };
+}
+async function generate(master,dom,login,ctr,len,cls){
+  const key=await pbkdf2(master,`dpg-v1|${dom}|${login}|${ctr}`,600000);
+  const rnd=picker(await stream(key,48));
+  const all=cls.map(c=>SETS[c]).join('');
+  const chars=cls.map(c=>SETS[c][rnd(SETS[c].length)]);
+  while(chars.length<len)chars.push(all[rnd(all.length)]);
+  for(let i=chars.length-1;i>0;i--){const j=rnd(i+1);[chars[i],chars[j]]=[chars[j],chars[i]];}
+  return chars.join('');
+}
+
+// impronta visiva della master
+const COLS=['#e8251a','#1e7a46','#1f5fd6','#e0a400','#8a2be2','#00a3a3','#d6336c','#6b7280'];
+const SHAPES=[
+  c=>`<circle cx="12" cy="12" r="8" fill="${c}"/>`,
+  c=>`<rect x="4" y="4" width="16" height="16" rx="2" fill="${c}"/>`,
+  c=>`<path d="M12 3 21 20H3z" fill="${c}"/>`,
+  c=>`<path d="M12 2 22 12 12 22 2 12z" fill="${c}"/>`,
+  c=>`<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill="${c}"/>`,
+  c=>`<path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z" fill="${c}"/>`];
+let fpT;
+function fingerprint(){
+  clearTimeout(fpT);const m=$('master').value;
+  if(!m){$('fp').innerHTML='';return;}
+  fpT=setTimeout(async()=>{
+    const h=await pbkdf2(m,'dpg-v1-fingerprint',20000);
+    if($('master').value!==m)return;
+    $('fp').innerHTML=[0,1,2].map(i=>`<svg width="26" height="26" viewBox="0 0 24 24" style="margin:0 2px">${SHAPES[h[i*2]%6](COLS[h[i*2+1]%8])}</svg>`).join('');
+  },250);
+}
+
+// impostazioni per sito
+const KEY='dpg-sites-v1';
+function loadAll(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}}
+function saveAll(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+function renderSites(){
+  const o=loadAll(),k=Object.keys(o).sort();
+  const box=$('sites');box.textContent='';
+  if(!k.length){const p=document.createElement('span');p.className='empty-s';p.textContent='Nessun sito ancora. Genera una password per iniziare.';box.append(p);return;}
+  for(const d of k){
+    const b=document.createElement('button');b.type='button';
+    const s=o[d];b.textContent=d+(s.login?' · '+s.login:'')+(s.ctr>1?' · #'+s.ctr:'');
+    b.onclick=()=>{applySite(d,s);$('site').value=d;updateDom();$('master').value?$('go').click():$('master').focus();};
+    box.append(b);
+  }
+}
+function applySite(d,s){
+  $('login').value=s.login||'';$('ctr').value=s.ctr||1;$('len').value=s.len||20;$('fullhost').checked=!!s.full;
+  for(const c of 'luds')$('c-'+c).checked=(s.cls||'luds').includes(c);
+}
+function cur(){return domain($('site').value,$('fullhost').checked)}
+function updateDom(){$('dom').innerHTML='Dominio usato: <b></b>';$('dom').querySelector('b').textContent=cur()||'—';}
+
+function show(pw){
+  current=pw;const o=$('out');
+  o.textContent=pw||'Inserisci master e sito, poi genera.';
+  o.classList.toggle('empty',!pw);o.classList.toggle('hidden',!!pw&&hidden);
+  $('copy').disabled=$('toggle').disabled=!pw;
+}
+
+$('master').addEventListener('input',()=>{fingerprint();show('')});
+$('site').addEventListener('input',()=>{updateDom();show('')});
+$('site').addEventListener('change',()=>{const d=cur(),o=loadAll();if(o[d])applySite(d,o[d]);updateDom();});
+$('fullhost').addEventListener('change',()=>{updateDom();show('')});
+for(const id of ['login','len','ctr','c-l','c-u','c-d','c-s'])$(id).addEventListener('input',()=>show(''));
+document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>{
+  const i=$(b.dataset.s);i.value=Math.min(+i.max,Math.max(+i.min,(+i.value||0)+ +b.dataset.d));show('');
+}));
+
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const m=$('master').value,d=cur();
+  if(!m){$('master').focus();return;}
+  if(!d){$('site').focus();return;}
+  const cls=[...'luds'].filter(c=>$('c-'+c).checked);
+  if(!cls.length){$('out').textContent='Scegli almeno una classe di caratteri.';$('out').classList.add('empty');return;}
+  const len=Math.min(64,Math.max(Math.max(8,cls.length),+$('len').value||20));$('len').value=len;
+  const ctr=Math.max(1,Math.floor(+$('ctr').value||1));$('ctr').value=ctr;
+  const login=$('login').value.trim();
+  $('go').textContent='Calcolo…';$('f').classList.add('busy');
+  try{
+    const pw=await generate(m,d,login,ctr,len,cls);
+    $('forWhat').textContent=d+(login?' · '+login:'')+(ctr>1?' · #'+ctr:'');
+    show(pw);
+    const o=loadAll();
+    if($('remember').checked){o[d]={login,ctr,len,cls:cls.join(''),full:$('fullhost').checked};saveAll(o);renderSites();}
+  }catch(err){$('out').textContent='Errore: '+err.message;}
+  finally{$('go').textContent='Genera';$('f').classList.remove('busy');}
+});
+
+$('copy').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(current);$('copy').textContent='Copiata';$('copy').classList.add('ok');}
+  catch(e){$('copy').textContent='Copia non consentita: seleziona a mano';}
+  setTimeout(()=>{$('copy').textContent='Copia';$('copy').classList.remove('ok')},1800);
+});
+$('toggle').addEventListener('click',()=>{hidden=!hidden;$('toggle').textContent=hidden?'Mostra':'Nascondi';show(current);});
+$('clear').addEventListener('click',()=>{$('master').value='';fingerprint();show('');$('forWhat').textContent='Password generata';});
+
+renderSites();updateDom();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(()=>{$('ver').textContent='algoritmo v1 · offline pronto'}).catch(()=>{});}
+}
+</script>
+</body>
+</html>
