@@ -18,59 +18,73 @@
 /* VOICE: strumento di precisione, asciutto, da quadro comandi.
    IDEA: una macchina duplicatrice di chiavi: stesso stampo (master) + stesso profilo (dominio) = stessa chiave.
    PICTURE: il display del risultato, grande, con l'impronta della master accanto.
-   COLOUR and TYPE: pannello acciaio, nero, bianco, rosso allarme; Inter Tight + Inter, mono solo per la password.
-   LAYOUT: una colonna calma di input, il display risultato in alto sotto il titolo; due colonne sopra 900px. */
+   COLOUR and TYPE: pannello acciaio, nero, bianco, rosso allarme; font di sistema, mono solo per password e impronta.
+   LAYOUT: display in alto, una colonna calma di input; due colonne sopra 900px. */
 :root{color-scheme:light dark;
 --bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#ffffff,#22272b);--ink:light-dark(#0d0f11,#eef1f3);
---mute:light-dark(#4c565e,#9aa5ad);--line:light-dark(#b9c2c9,#343b41);--red:#e8251a;--disp:#0d0f11;--dispInk:#f4f6f7}
+--mute:light-dark(#4c565e,#9aa5ad);--line:light-dark(#b9c2c9,#343b41);--field:light-dark(#f6f8f9,#1a1e21);
+--red:#e8251a;--errInk:light-dark(#b3170e,#ff7a70);--okInk:light-dark(#17663a,#6fd39a);--warnInk:light-dark(#8a5a00,#f0bf4c);
+--disp:#0d0f11;--dispInk:#f4f6f7;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
 .band{padding:max(clamp(20px,4vw,56px),env(safe-area-inset-top)) max(5vw,16px,env(safe-area-inset-right)) max(clamp(20px,4vw,56px),env(safe-area-inset-bottom)) max(5vw,16px,env(safe-area-inset-left));max-width:1240px;margin:0 auto}
-h1{font:700 clamp(30px,5vw,44px)/1.05 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0 0 6px;text-wrap:balance}
+h1{font:700 clamp(30px,5vw,44px)/1.05 var(--sans);margin:0 0 6px;text-wrap:balance}
 .sub{color:var(--mute);margin:0 0 24px;max-width:62ch}
 .grid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:900px){.grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
-.display{background:var(--disp);color:var(--dispInk);border-radius:14px;padding:22px 20px 18px;position:relative}
+.display{background:var(--disp);color:var(--dispInk);border-radius:14px;padding:22px 20px 18px}
 .display .lab{font-size:13px;color:#9aa5ad;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.pw{font:500 clamp(20px,3.6vw,30px)/1.3 ui-monospace,"SF Mono",Menlo,Consolas,monospace;word-break:break-all;margin:12px 0 16px;min-height:2.6em;letter-spacing:.02em}
-.pw.empty{color:#5d676f;font-family:system-ui,sans-serif;font-size:17px}
+.pw{font:500 clamp(20px,3.6vw,30px)/1.3 var(--mono);word-break:break-all;margin:12px 0 16px;min-height:2.6em;letter-spacing:.02em}
+.pw.empty{color:#7d878f;font:17px/1.4 var(--sans)}
 .pw.hidden{filter:blur(9px);user-select:none}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
-label:first-child{margin-top:0}
+label{display:block;font-weight:600;font-size:14px;margin:16px 0 6px}
+.first{margin-top:0}
 .hint{font-weight:400;color:var(--mute);font-size:13px}
-input[type=text],input[type=password],input[type=number]{width:100%;font:16px system-ui,sans-serif;padding:11px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:light-dark(#f6f8f9,#1a1e21);color:var(--ink)}
-input:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.with{position:relative;display:flex;gap:8px;align-items:center}
-.fp{flex:none;width:96px;height:44px;border-radius:10px;border:1px solid var(--line);background:light-dark(#f6f8f9,#1a1e21);display:flex;align-items:center;justify-content:center}
+input[type=text],input[type=password],input[type=number],select{width:100%;font:16px var(--sans);padding:11px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink)}
+input[aria-invalid=true]{border-color:var(--red)}
+input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.with{display:flex;gap:8px;align-items:center}
+.fp{flex:none;width:96px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--field);display:flex;align-items:center;justify-content:center}
+.fptxt{font:500 14px var(--mono);letter-spacing:.06em;color:var(--ink)}
+.meter{height:8px;border-radius:4px;background:var(--field);border:1px solid var(--line);overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;width:0;background:var(--red)}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-button{font:600 15px system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button{font:600 15px var(--sans);min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
 button.go{background:var(--red);border-color:var(--red);color:#fff;flex:1 1 160px}
+button.small{min-height:36px;font-size:14px;padding:0 12px}
 .display button{background:#22272b;border-color:#3a4248;color:#f4f6f7}
-.display button.ok{background:#1e7a46;border-color:#1e7a46}
-.step{display:flex;align-items:center;gap:0}
+.step{display:flex;align-items:center}
 .step button{width:44px;padding:0}.step input{text-align:center;border-radius:0;border-left:0;border-right:0}
 .step button:first-child{border-radius:10px 0 0 10px}.step button:last-child{border-radius:0 10px 10px 0}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:light-dark(#f6f8f9,#1a1e21);font-weight:500;font-size:15px;cursor:pointer}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:0;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--field);font-weight:500;font-size:15px;cursor:pointer}
 .chip input{width:18px;height:18px;accent-color:var(--red);margin:0}
-.dom{font-size:13px;color:var(--mute);margin-top:6px}.dom b{color:var(--ink);font-weight:600}
+.msg{font-size:13px;margin-top:6px;color:var(--mute)}.msg b{color:var(--ink);font-weight:600}
+.msg.err{color:var(--errInk)}.msg.warn{color:var(--warnInk)}.msg.ok{color:var(--okInk)}
+.status{min-height:1.5em;margin-top:12px;font-size:14px;color:var(--mute)}
+.status.err{color:var(--errInk)}.status.ok{color:var(--okInk)}
+.gen{margin-top:10px;padding:14px;border:1px dashed var(--line);border-radius:10px}
+.gen code{display:block;font:500 18px/1.4 var(--mono);word-break:break-all;margin:4px 0 10px}
 .sites{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.sites button{font-weight:500;font-size:14px;border-radius:999px}
+.sites button{font-weight:500;font-size:14px;border-radius:999px;text-align:start}
 .empty-s{color:var(--mute);font-size:14px}
+.banner{background:var(--red);color:#fff;padding:12px 16px;border-radius:10px;margin-bottom:16px;font-weight:600}
 details{margin-top:20px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 details p,details li{color:var(--mute);font-size:15px;max-width:70ch}
-code{font:14px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
-.busy{opacity:.6;pointer-events:none}
-@media(prefers-reduced-motion:no-preference){.pw{transition:filter .2s}}
+code{font:14px var(--mono);overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){.pw{transition:filter .2s}.meter i{transition:width .25s}}
 </style>
 </head>
 <body>
 <main class="band">
   <h1>Password derivate dal dominio</h1>
-  <p class="sub">Una sola password master, una password diversa per ogni sito. Niente viene salvato o inviato: la stessa combinazione rigenera sempre la stessa password, su qualsiasi dispositivo.</p>
+  <p class="sub">Una sola password master, una password diversa per ogni sito e account. Niente viene inviato: la stessa combinazione rigenera sempre la stessa password, su qualsiasi dispositivo.</p>
+  <div class="banner" id="fatal" hidden></div>
 
   <div class="grid">
     <section>
@@ -80,41 +94,64 @@ code{font:14px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
         <div class="row">
           <button id="copy" type="button" disabled>Copia</button>
           <button id="toggle" type="button" disabled>Nascondi</button>
-          <button id="clear" type="button">Pulisci</button>
+          <button id="clear" type="button">Pulisci tutto</button>
         </div>
       </div>
 
       <div class="card" style="margin-top:20px">
-        <label>Siti ricordati <span class="hint">(solo impostazioni, mai password)</span></label>
+        <label class="first">Profili ricordati <span class="hint">(solo impostazioni, mai password; uno per sito + account)</span></label>
         <div class="sites" id="sites"></div>
       </div>
     </section>
 
-    <form class="card" id="f" autocomplete="off">
-      <label for="master">Password master <span class="hint">— controlla l'impronta: deve essere sempre la stessa</span></label>
+    <form class="card" id="f" autocomplete="off" novalidate>
+      <label for="master" class="first">Password master</label>
       <div class="with">
-        <input id="master" type="password" autocomplete="off" spellcheck="false">
-        <div class="fp" id="fp" title="Impronta della master" aria-label="Impronta della password master"></div>
+        <input id="master" type="password" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="m-msg">
+        <div class="fp" id="fp" aria-label="Impronta visiva della master"></div>
+      </div>
+      <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+      <div class="msg" id="m-msg">Consigliati almeno 80 bit: la master protegge tutte le password.</div>
+      <div class="msg" id="fp-msg">Impronta: <b class="fptxt" id="fptxt">—</b> <span class="hint">confrontala tra dispositivi</span></div>
+      <div class="row" style="margin-top:8px">
+        <button type="button" class="small" id="showM">Mostra</button>
+        <button type="button" class="small" id="genM">Genera una master casuale</button>
+      </div>
+      <div class="gen" id="genBox" hidden>
+        <div class="row" style="justify-content:space-between">
+          <span class="hint" id="genBits"></span>
+          <select id="genWords" style="width:auto;min-height:36px;padding:4px 8px" aria-label="Numero di parole">
+            <option value="4">4 parole</option><option value="5" selected>5 parole</option><option value="6">6 parole</option>
+          </select>
+        </div>
+        <code id="genOut"></code>
+        <div class="row">
+          <button type="button" class="small" id="genUse">Usa questa</button>
+          <button type="button" class="small" id="genAgain">Un'altra</button>
+          <button type="button" class="small" id="genClose">Chiudi</button>
+        </div>
+        <div class="msg warn">Scrivila su carta finché non la ricordi: non esiste recupero.</div>
       </div>
 
       <label for="site">Sito o URL</label>
-      <input id="site" type="text" inputmode="url" placeholder="es. https://www.amazon.it/login" spellcheck="false" autocapitalize="off">
-      <div class="dom" id="dom">Dominio usato: <b>—</b></div>
+      <input id="site" type="text" inputmode="url" placeholder="es. https://www.amazon.it/login" spellcheck="false" autocapitalize="off" aria-describedby="s-msg">
+      <div class="msg" id="s-msg">Dominio usato: <b>—</b></div>
       <label class="chip" style="margin-top:10px"><input type="checkbox" id="fullhost"> Usa l'host completo (sottodomini distinti)</label>
 
-      <label for="login">Username / email <span class="hint">(facoltativo, distingue più account sullo stesso sito)</span></label>
+      <label for="login">Username / email <span class="hint">(distingue più account sullo stesso sito)</span></label>
       <input id="login" type="text" autocapitalize="off" spellcheck="false">
 
       <div class="two">
         <div>
-          <label for="len">Lunghezza</label>
-          <div class="step"><button type="button" data-s="len" data-d="-1" aria-label="Meno">−</button><input id="len" type="number" min="8" max="64" value="20"><button type="button" data-s="len" data-d="1" aria-label="Più">+</button></div>
+          <label for="len">Lunghezza <span class="hint">8–64</span></label>
+          <div class="step"><button type="button" data-s="len" data-d="-1" aria-label="Meno">−</button><input id="len" type="number" min="8" max="64" value="20" inputmode="numeric"><button type="button" data-s="len" data-d="1" aria-label="Più">+</button></div>
         </div>
         <div>
-          <label for="ctr">Contatore <span class="hint">(+1 per cambiarla)</span></label>
-          <div class="step"><button type="button" data-s="ctr" data-d="-1" aria-label="Meno">−</button><input id="ctr" type="number" min="1" max="999" value="1"><button type="button" data-s="ctr" data-d="1" aria-label="Più">+</button></div>
+          <label for="ctr">Contatore <span class="hint">1–999</span></label>
+          <div class="step"><button type="button" data-s="ctr" data-d="-1" aria-label="Meno">−</button><input id="ctr" type="number" min="1" max="999" value="1" inputmode="numeric"><button type="button" data-s="ctr" data-d="1" aria-label="Più">+</button></div>
         </div>
       </div>
+      <div class="msg err" id="n-msg" hidden></div>
 
       <label>Caratteri</label>
       <div class="chips">
@@ -123,45 +160,72 @@ code{font:14px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
         <label class="chip"><input type="checkbox" id="c-d" checked> 0–9</label>
         <label class="chip"><input type="checkbox" id="c-s" checked> !#$%&amp;*+-=?@_</label>
       </div>
+      <div class="msg err" id="c-msg" hidden></div>
 
-      <label class="chip" style="margin-top:14px"><input type="checkbox" id="remember" checked> Ricorda le impostazioni di questo sito su questo dispositivo</label>
+      <label class="chip" style="margin-top:14px"><input type="checkbox" id="remember" checked> Ricorda le impostazioni di questo profilo</label>
 
-      <div class="row" style="margin-top:18px"><button class="go" id="go" type="submit">Genera</button></div>
+      <div class="row" style="margin-top:18px">
+        <button class="go" id="go" type="submit">Genera</button>
+        <button type="button" id="forget" hidden>Dimentica profilo</button>
+      </div>
+      <div class="status" id="status" role="status" aria-live="polite"></div>
 
       <details>
         <summary>Come funziona</summary>
         <ol>
-          <li>Il sito viene ridotto al dominio registrabile (<code>login.amazon.it</code> → <code>amazon.it</code>), così sottodomini e percorsi diversi danno la stessa password.</li>
+          <li>L'indirizzo viene analizzato come URL e ridotto al dominio registrabile secondo la <a href="https://publicsuffix.org">Public Suffix List</a> (<code>login.amazon.it</code> → <code>amazon.it</code>; <code>mario.github.io</code> resta <code>mario.github.io</code>, perché <code>github.io</code> ospita siti di utenti diversi). Domini internazionali in forma punycode.</li>
           <li>Chiave = PBKDF2-SHA256(master, salt = <code>dpg-v1|dominio|username|contatore</code>, 600.000 iterazioni).</li>
-          <li>Da quella chiave HMAC-SHA256 produce un flusso di byte, convertito in caratteri senza bias (rejection sampling), con almeno un carattere per ogni classe scelta e un rimescolamento deterministico.</li>
+          <li>HMAC-SHA256 produce dalla chiave un flusso di byte, convertito in caratteri senza bias, con almeno un carattere per classe scelta e rimescolamento deterministico.</li>
+          <li>Impronta: PBKDF2 separato (600.000 iterazioni) della sola master, mostrato come forme e codice di 10 caratteri. Stessa master ⇒ stesso codice su ogni dispositivo.</li>
         </ol>
-        <p>Annota per ogni sito solo ciò che non è predefinito (contatore, lunghezza, classi): con master giusta e stessi parametri la password torna identica. Se un sito ti costringe a cambiarla, aumenta il contatore.</p>
+        <p>Il profilo ricordato (sito + username + modalità host) contiene solo contatore, lunghezza e classi. <span id="pslv"></span></p>
       </details>
     </form>
   </div>
 </main>
 
+<script src="psl.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
 const enc=new TextEncoder();
 const SETS={l:'abcdefghijklmnopqrstuvwxyz',u:'ABCDEFGHIJKLMNOPQRSTUVWXYZ',d:'0123456789',s:'!#$%&*+-=?@_'};
-const SL=new Set(['co.uk','org.uk','ac.uk','gov.uk','me.uk','ltd.uk','plc.uk','com.au','net.au','org.au','co.nz','co.jp','ne.jp','or.jp','com.br','com.ar','com.mx','com.tr','co.in','co.za','com.cn','com.hk','com.sg','co.kr','com.es','com.pl','co.il','com.ua']);
-let current='',hidden=false;
+const HAS_CRYPTO=!!(self.crypto&&crypto.subtle&&crypto.getRandomValues);
 
-function host(s){
-  s=(s||'').trim().toLowerCase();
-  s=s.replace(/^[a-z][a-z0-9+.-]*:\/\//,'').split(/[\/?#]/)[0].replace(/^.*@/,'').replace(/:\d+$/,'').replace(/\.+$/,'');
-  return s;
+/* ---------- Public Suffix List ---------- */
+const PSL=new Set((self.PSL_RULES||'').split('\n'));
+const HAS_PSL=PSL.size>1000;
+function publicSuffix(labels){ // labels: ['www','amazon','it'] → n° di etichette del suffisso pubblico
+  let best=1; // regola implicita "*": il TLD
+  for(let i=0;i<labels.length;i++){
+    const cand=labels.slice(i).join('.'),parent=labels.slice(i+1).join('.');
+    if(PSL.has('!'+cand))return labels.length-i-1; // eccezione: vince sempre
+    const n=labels.length-i;
+    if(n>best&&(PSL.has(cand)||(parent&&PSL.has('*.'+parent))))best=n;
+  }
+  return best;
 }
-function domain(s,full){
-  const h=host(s);if(!h)return '';
-  if(full||/^[\d.]+$/.test(h)||h.includes(':'))return h.replace(/^www\./,'');
-  const p=h.split('.').filter(Boolean);
-  if(p.length<=2)return p.join('.');
-  return SL.has(p.slice(-2).join('.'))?p.slice(-3).join('.'):p.slice(-2).join('.');
+function parseSite(input,full){
+  let s=(input||'').trim();
+  if(!s)return {err:'Inserisci il sito.'};
+  if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(s))s='https://'+s.replace(/^\/+/,'');
+  let u;try{u=new URL(s)}catch(e){return {err:'Indirizzo non valido.'}}
+  if(u.protocol!=='http:'&&u.protocol!=='https:')return {err:'Usa un indirizzo web (http o https).'};
+  let h=u.hostname.replace(/\.+$/,'');
+  if(!h)return {err:'Indirizzo senza dominio.'};
+  if(h.startsWith('['))return {dom:h,note:'Indirizzo IPv6: usato così com\'è.'};
+  if(/^\d{1,3}(\.\d{1,3}){3}$/.test(h))return {dom:h,note:'Indirizzo IP: usato così com\'è.'};
+  const labels=h.split('.');
+  if(labels.some(l=>!/^[a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?$/.test(l)))return {err:'Il dominio contiene caratteri non validi.'};
+  if(labels.length===1)return {dom:h,note:'Nome senza dominio (rete locale): usato così com\'è.'};
+  if(full)return {dom:h.replace(/^www\./,''),note:'Host completo.'};
+  if(!HAS_PSL)return {err:'Lista dei suffissi non caricata: ricarica la pagina.'};
+  const n=publicSuffix(labels);
+  if(n>=labels.length)return {dom:h,note:'È esso stesso un suffisso pubblico: usato così com\'è.'};
+  return {dom:labels.slice(-(n+1)).join('.')};
 }
 
+/* ---------- Derivazione (algoritmo v1: non modificare) ---------- */
 async function pbkdf2(pw,salt,iter){
   const k=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);
   return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode(salt),iterations:iter},k,256));
@@ -174,11 +238,7 @@ async function stream(key,n){
 }
 function picker(bytes){
   let i=0;
-  return n=>{ // intero uniforme in [0,n) con n<=256
-    const lim=256-(256%n);
-    while(i<bytes.length){const b=bytes[i++];if(b<lim)return b%n;}
-    throw new Error('flusso esaurito');
-  };
+  return n=>{const lim=256-(256%n);while(i<bytes.length){const b=bytes[i++];if(b<lim)return b%n;}throw new Error('flusso esaurito');};
 }
 async function generate(master,dom,login,ctr,len,cls){
   const key=await pbkdf2(master,`dpg-v1|${dom}|${login}|${ctr}`,600000);
@@ -190,7 +250,52 @@ async function generate(master,dom,login,ctr,len,cls){
   return chars.join('');
 }
 
-// impronta visiva della master
+/* ---------- Robustezza della master ---------- */
+const COMMON=['password','passw0rd','qwerty','123456','12345678','abc123','iloveyou','admin','letmein','welcome','ciao','amore','juventus','napoli','milan','inter','roma','firenze','fiorentina','calcio','password1','qwertyuiop','asdfgh','zxcvbn'];
+let generatedMaster='',generatedBits=0;
+function estimateBits(m){
+  if(!m)return 0;
+  if(m===generatedMaster)return generatedBits;
+  const low=m.toLowerCase();
+  if(COMMON.some(w=>low===w))return 5;
+  const words=m.trim().split(/[\s\-_.,;]+/).filter(Boolean);
+  if(words.length>=3&&words.every(w=>/^\p{L}{3,}$/u.test(w)))return Math.round(words.length*11); // parole scelte a mano: ~2000 vocaboli
+  let pool=0;
+  if(/[a-z]/.test(m))pool+=26;if(/[A-Z]/.test(m))pool+=26;if(/\d/.test(m))pool+=10;
+  if(/[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e ]/.test(m))pool+=33;if(/[^\x00-\x7f]/.test(m))pool+=60;
+  // lunghezza efficace: ripetizioni e sequenze (abc, 123, aaa) contano poco
+  let eff=0;const c=[...m];
+  for(let i=0;i<c.length;i++){
+    const d1=i>0?c[i].codePointAt(0)-c[i-1].codePointAt(0):99,d0=i>1?c[i-1].codePointAt(0)-c[i-2].codePointAt(0):98;
+    eff+=(i>0&&(d1===0||(Math.abs(d1)===1&&d1===d0)))?.25:1;
+  }
+  let bits=eff*Math.log2(Math.max(pool,2));
+  for(const w of COMMON)if(w.length>=4&&low.includes(w))bits-=w.length*3;
+  return Math.max(0,Math.round(bits));
+}
+function showStrength(){
+  const m=$('master').value,b=estimateBits(m),msg=$('m-msg'),bar=$('meter');
+  if(!m){msg.className='msg';msg.textContent='Consigliati almeno 80 bit: la master protegge tutte le password.';bar.style.width='0';return;}
+  const exact=m===generatedMaster;
+  const [lev,cls,col]=b<45?['debole','err','#e8251a']:b<65?['scarsa','warn','#e0a400']:b<80?['buona','ok','#2f9e5b']:['ottima','ok','#1e7a46'];
+  bar.style.width=Math.min(100,b/100*100)+'%';bar.style.background=col;
+  msg.className='msg '+cls;
+  msg.textContent=`${exact?'':'≈ '}${b} bit (${exact?'esatti, master generata':'stima'}) · ${lev}`+(b<80?' — punta a 80+ bit: 5 parole casuali o 16+ caratteri vari.':'');
+}
+
+/* generatore di master pronunciabile: sillabe CV casuali */
+const CONS='bcdfglmnprstvz',VOW='aeiou';
+function rnd(n){const lim=4294967296-(4294967296%n),a=new Uint32Array(1);for(;;){crypto.getRandomValues(a);if(a[0]<lim)return a[0]%n;}}
+function makeMaster(words){
+  const w=[];for(let i=0;i<words;i++){let s='';for(let j=0;j<3;j++)s+=CONS[rnd(CONS.length)]+VOW[rnd(VOW.length)];w.push(s);}
+  const num=String(rnd(100)).padStart(2,'0');
+  generatedMaster=w.join('-')+'-'+num;
+  generatedBits=Math.floor(words*3*Math.log2(CONS.length*VOW.length)+Math.log2(100));
+  $('genOut').textContent=generatedMaster;
+  $('genBits').textContent=`${generatedBits} bit esatti (${words}×3 sillabe + 2 cifre)`;
+}
+
+/* ---------- Impronta della master ---------- */
 const COLS=['#e8251a','#1e7a46','#1f5fd6','#e0a400','#8a2be2','#00a3a3','#d6336c','#6b7280'];
 const SHAPES=[
   c=>`<circle cx="12" cy="12" r="8" fill="${c}"/>`,
@@ -199,85 +304,169 @@ const SHAPES=[
   c=>`<path d="M12 2 22 12 12 22 2 12z" fill="${c}"/>`,
   c=>`<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill="${c}"/>`,
   c=>`<path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z" fill="${c}"/>`];
-let fpT;
+const B32='0123456789ABCDEFGHJKMNPQRSTVWXYZ'; // Crockford
+function b32(bytes,chars){let bits=0,val=0,out='';for(const b of bytes){val=(val<<8)|b;bits+=8;while(bits>=5&&out.length<chars){out+=B32[(val>>>(bits-5))&31];bits-=5;}if(out.length>=chars)break;}return out;}
+let fpT,fpId=0;
 function fingerprint(){
-  clearTimeout(fpT);const m=$('master').value;
-  if(!m){$('fp').innerHTML='';return;}
+  clearTimeout(fpT);const id=++fpId,m=$('master').value;
+  $('fp').innerHTML='';
+  if(!m){$('fptxt').textContent='—';return;}
+  $('fptxt').textContent='calcolo…';
   fpT=setTimeout(async()=>{
-    const h=await pbkdf2(m,'dpg-v1-fingerprint',20000);
-    if($('master').value!==m)return;
-    $('fp').innerHTML=[0,1,2].map(i=>`<svg width="26" height="26" viewBox="0 0 24 24" style="margin:0 2px">${SHAPES[h[i*2]%6](COLS[h[i*2+1]%8])}</svg>`).join('');
-  },250);
+    try{
+      const h=await pbkdf2(m,'dpg-v1-fingerprint-v2',600000);
+      if(id!==fpId)return;
+      $('fp').innerHTML=[0,1,2].map(i=>`<svg width="26" height="26" viewBox="0 0 24 24" style="margin:0 2px">${SHAPES[h[16+i*2]%6](COLS[h[17+i*2]%8])}</svg>`).join('');
+      const t=b32(h,10);$('fptxt').textContent=t.slice(0,5)+'-'+t.slice(5);
+    }catch(e){if(id===fpId)$('fptxt').textContent='non disponibile';}
+  },500);
 }
 
-// impostazioni per sito
-const KEY='dpg-sites-v1';
-function loadAll(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}}
-function saveAll(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+/* ---------- Profili (chiave: dominio|username|modalità) ---------- */
+const KEY='dpg-sites-v2',OLD='dpg-sites-v1';
+let storageOk=true;
+function loadAll(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){storageOk=false;return {}}}
+function saveAll(o){try{localStorage.setItem(KEY,JSON.stringify(o));return true}catch(e){storageOk=false;return false}}
+const pkey=(dom,login,full)=>`${dom}|${login}|${full?'h':'r'}`;
+function migrate(){
+  try{
+    const old=JSON.parse(localStorage.getItem(OLD)||'null');if(!old)return;
+    const o=loadAll();
+    for(const [d,s] of Object.entries(old)){const k=pkey(d,s.login||'',!!s.full);if(!o[k])o[k]={dom:d,login:s.login||'',ctr:s.ctr||1,len:s.len||20,cls:s.cls||'luds',full:!!s.full};}
+    if(saveAll(o))localStorage.removeItem(OLD);
+  }catch(e){}
+}
 function renderSites(){
-  const o=loadAll(),k=Object.keys(o).sort();
+  const o=loadAll(),list=Object.values(o).sort((a,b)=>(a.dom+a.login).localeCompare(b.dom+b.login));
   const box=$('sites');box.textContent='';
-  if(!k.length){const p=document.createElement('span');p.className='empty-s';p.textContent='Nessun sito ancora. Genera una password per iniziare.';box.append(p);return;}
-  for(const d of k){
+  if(!storageOk){const p=document.createElement('span');p.className='empty-s';p.textContent='Memoria del browser non disponibile: i profili non possono essere ricordati.';box.append(p);return;}
+  if(!list.length){const p=document.createElement('span');p.className='empty-s';p.textContent='Nessun profilo ancora. Genera una password per iniziare.';box.append(p);return;}
+  for(const s of list){
     const b=document.createElement('button');b.type='button';
-    const s=o[d];b.textContent=d+(s.login?' · '+s.login:'')+(s.ctr>1?' · #'+s.ctr:'');
-    b.onclick=()=>{applySite(d,s);$('site').value=d;updateDom();$('master').value?$('go').click():$('master').focus();};
+    b.textContent=s.dom+(s.login?' · '+s.login:'')+(s.ctr>1?' · #'+s.ctr:'')+(s.full?' · host':'');
+    b.onclick=()=>{$('site').value=s.dom;applyProfile(s);$('login').value=s.login||'';invalidate();validate(true);
+      if($('master').value)$('f').requestSubmit();else $('master').focus();};
     box.append(b);
   }
 }
-function applySite(d,s){
-  $('login').value=s.login||'';$('ctr').value=s.ctr||1;$('len').value=s.len||20;$('fullhost').checked=!!s.full;
+function applyProfile(s){
+  $('ctr').value=s.ctr||1;$('len').value=s.len||20;$('fullhost').checked=!!s.full;
   for(const c of 'luds')$('c-'+c).checked=(s.cls||'luds').includes(c);
 }
-function cur(){return domain($('site').value,$('fullhost').checked)}
-function updateDom(){$('dom').innerHTML='Dominio usato: <b></b>';$('dom').querySelector('b').textContent=cur()||'—';}
+function currentProfileKey(){const p=parseSite($('site').value,$('fullhost').checked);return p.dom?pkey(p.dom,$('login').value.trim(),$('fullhost').checked):null;}
+function syncProfile(){ // a sito/username cambiati: carica il profilo esatto se esiste
+  const k=currentProfileKey(),o=loadAll();
+  if(k&&o[k])applyProfile(o[k]);
+  $('forget').hidden=!(k&&o[k]);
+}
 
-function show(pw){
+/* ---------- Validazione e stato ---------- */
+function setMsg(id,text,cls){const e=$(id);e.textContent=text||'';e.className='msg'+(cls?' '+cls:'');e.hidden=!text;}
+function setStatus(text,cls){const e=$('status');e.textContent=text||'';e.className='status'+(cls?' '+cls:'');}
+function validate(touchedAll){
+  const v={errors:0},full=$('fullhost').checked;
+  v.master=$('master').value;
+  if(touchedAll&&!v.master)v.errors++;
+  const p=parseSite($('site').value,full);
+  const sm=$('s-msg');
+  if(p.err){
+    if($('site').value.trim()||touchedAll){sm.className='msg err';sm.textContent=p.err;$('site').setAttribute('aria-invalid','true');}
+    else{sm.className='msg';sm.innerHTML='Dominio usato: <b>—</b>';$('site').removeAttribute('aria-invalid');}
+    v.errors++;
+  }else{
+    sm.className='msg';sm.innerHTML='Dominio usato: <b></b> <span></span>';
+    sm.querySelector('b').textContent=p.dom;sm.querySelector('span').textContent=p.note||'';
+    $('site').removeAttribute('aria-invalid');v.dom=p.dom;
+  }
+  v.cls=[...'luds'].filter(c=>$('c-'+c).checked);
+  setMsg('c-msg',v.cls.length?'':'Scegli almeno una classe di caratteri.','err');if(!v.cls.length)v.errors++;
+  const len=Number($('len').value),ctr=Number($('ctr').value),nerr=[];
+  if(!Number.isInteger(len)||len<8||len>64)nerr.push('La lunghezza deve essere un intero tra 8 e 64.');
+  if(!Number.isInteger(ctr)||ctr<1||ctr>999)nerr.push('Il contatore deve essere un intero tra 1 e 999.');
+  const inv=(el,bad)=>bad?el.setAttribute('aria-invalid','true'):el.removeAttribute('aria-invalid');
+  inv($('len'),nerr.some(t=>t.includes('lunghezza')));inv($('ctr'),nerr.some(t=>t.includes('contatore')));
+  setMsg('n-msg',nerr.join(' '),'err');v.errors+=nerr.length;
+  v.len=len;v.ctr=ctr;v.login=$('login').value.trim();v.full=full;
+  return v;
+}
+
+/* ---------- Output ---------- */
+let current='',hidden=false,genId=0,busy=false;
+function show(pw,label){
   current=pw;const o=$('out');
   o.textContent=pw||'Inserisci master e sito, poi genera.';
   o.classList.toggle('empty',!pw);o.classList.toggle('hidden',!!pw&&hidden);
   $('copy').disabled=$('toggle').disabled=!pw;
+  $('forWhat').textContent=pw?label:'Password generata';
 }
+function invalidate(){genId++;if(current)show('');if(!busy)setStatus('');}
 
-$('master').addEventListener('input',()=>{fingerprint();show('')});
-$('site').addEventListener('input',()=>{updateDom();show('')});
-$('site').addEventListener('change',()=>{const d=cur(),o=loadAll();if(o[d])applySite(d,o[d]);updateDom();});
-$('fullhost').addEventListener('change',()=>{updateDom();show('')});
-for(const id of ['login','len','ctr','c-l','c-u','c-d','c-s'])$(id).addEventListener('input',()=>show(''));
+/* ---------- Eventi ---------- */
+$('master').addEventListener('input',()=>{invalidate();fingerprint();showStrength();});
+$('site').addEventListener('input',()=>{invalidate();validate(false);});
+$('site').addEventListener('change',()=>{syncProfile();validate(false);});
+$('login').addEventListener('input',invalidate);
+$('login').addEventListener('change',syncProfile);
+$('fullhost').addEventListener('change',()=>{invalidate();validate(false);syncProfile();});
+for(const id of ['len','ctr','c-l','c-u','c-d','c-s'])$(id).addEventListener('input',()=>{invalidate();validate(false);});
 document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>{
-  const i=$(b.dataset.s);i.value=Math.min(+i.max,Math.max(+i.min,(+i.value||0)+ +b.dataset.d));show('');
+  const i=$(b.dataset.s),n=Math.round(Number(i.value)||0)+Number(b.dataset.d);
+  i.value=Math.min(+i.max,Math.max(+i.min,n));invalidate();validate(false);
 }));
+$('showM').addEventListener('click',()=>{const m=$('master'),pw=m.type==='password';m.type=pw?'text':'password';$('showM').textContent=pw?'Nascondi':'Mostra';});
+$('genM').addEventListener('click',()=>{if(!HAS_CRYPTO)return;$('genBox').hidden=false;makeMaster(+$('genWords').value);});
+$('genAgain').addEventListener('click',()=>makeMaster(+$('genWords').value));
+$('genWords').addEventListener('change',()=>makeMaster(+$('genWords').value));
+$('genClose').addEventListener('click',()=>{$('genBox').hidden=true;});
+$('genUse').addEventListener('click',()=>{
+  $('master').value=generatedMaster;$('master').type='text';$('showM').textContent='Nascondi';
+  $('genBox').hidden=true;invalidate();fingerprint();showStrength();
+  setStatus('Master impostata. Annotala insieme al codice d\'impronta prima di usarla.','ok');
+});
 
 $('f').addEventListener('submit',async e=>{
   e.preventDefault();
-  const m=$('master').value,d=cur();
-  if(!m){$('master').focus();return;}
-  if(!d){$('site').focus();return;}
-  const cls=[...'luds'].filter(c=>$('c-'+c).checked);
-  if(!cls.length){$('out').textContent='Scegli almeno una classe di caratteri.';$('out').classList.add('empty');return;}
-  const len=Math.min(64,Math.max(Math.max(8,cls.length),+$('len').value||20));$('len').value=len;
-  const ctr=Math.max(1,Math.floor(+$('ctr').value||1));$('ctr').value=ctr;
-  const login=$('login').value.trim();
-  $('go').textContent='Calcolo…';$('f').classList.add('busy');
+  if(busy)return; // nessuna generazione simultanea
+  if(!HAS_CRYPTO){setStatus('Questo browser non offre WebCrypto (serve HTTPS): impossibile generare.','err');return;}
+  const v=validate(true);
+  if(!v.master){setStatus('Inserisci la password master.','err');$('master').focus();return;}
+  if(v.errors){setStatus('Correggi i campi segnalati.','err');return;}
+  const id=++genId,snap=JSON.stringify([v.master,v.dom,v.login,v.ctr,v.len,v.cls]);
+  busy=true;$('go').disabled=true;$('go').textContent='Calcolo…';setStatus('Calcolo in corso…');
   try{
-    const pw=await generate(m,d,login,ctr,len,cls);
-    $('forWhat').textContent=d+(login?' · '+login:'')+(ctr>1?' · #'+ctr:'');
-    show(pw);
-    const o=loadAll();
-    if($('remember').checked){o[d]={login,ctr,len,cls:cls.join(''),full:$('fullhost').checked};saveAll(o);renderSites();}
-  }catch(err){$('out').textContent='Errore: '+err.message;}
-  finally{$('go').textContent='Genera';$('f').classList.remove('busy');}
+    const pw=await generate(v.master,v.dom,v.login,v.ctr,v.len,v.cls);
+    const now=validate(false),snapNow=JSON.stringify([now.master,now.dom,now.login,now.ctr,now.len,now.cls]);
+    if(id!==genId||snap!==snapNow){setStatus('Dati modificati durante il calcolo: premi di nuovo Genera.');return;}
+    show(pw,v.dom+(v.login?' · '+v.login:'')+(v.ctr>1?' · #'+v.ctr:''));
+    if($('remember').checked){
+      const o=loadAll();o[pkey(v.dom,v.login,v.full)]={dom:v.dom,login:v.login,ctr:v.ctr,len:v.len,cls:v.cls.join(''),full:v.full};
+      const saved=saveAll(o);
+      setStatus(saved?'Password generata. Profilo ricordato.':'Password generata, ma il profilo non è stato salvato (memoria del browser non disponibile).',saved?'ok':'err');
+      renderSites();$('forget').hidden=false;
+    }else setStatus('Password generata.','ok');
+  }catch(err){setStatus('Errore durante il calcolo: '+(err&&err.message||err),'err');}
+  finally{busy=false;$('go').disabled=false;$('go').textContent='Genera';}
 });
 
+$('forget').addEventListener('click',()=>{
+  const k=currentProfileKey(),o=loadAll();if(!k||!o[k])return;
+  delete o[k];saveAll(o);renderSites();$('forget').hidden=true;setStatus('Profilo dimenticato su questo dispositivo.');
+});
 $('copy').addEventListener('click',async()=>{
-  try{await navigator.clipboard.writeText(current);$('copy').textContent='Copiata';$('copy').classList.add('ok');}
-  catch(e){$('copy').textContent='Copia non consentita: seleziona a mano';}
-  setTimeout(()=>{$('copy').textContent='Copia';$('copy').classList.remove('ok')},1800);
+  try{await navigator.clipboard.writeText(current);setStatus('Copiata negli appunti.','ok');}
+  catch(e){setStatus('Il browser ha bloccato la copia: tieni premuto sulla password per selezionarla.','err');}
 });
-$('toggle').addEventListener('click',()=>{hidden=!hidden;$('toggle').textContent=hidden?'Mostra':'Nascondi';show(current);});
-$('clear').addEventListener('click',()=>{$('master').value='';fingerprint();show('');$('forWhat').textContent='Password generata';});
+$('toggle').addEventListener('click',()=>{hidden=!hidden;$('toggle').textContent=hidden?'Mostra':'Nascondi';$('out').classList.toggle('hidden',!!current&&hidden);});
+$('clear').addEventListener('click',()=>{
+  $('master').value='';$('master').type='password';$('showM').textContent='Mostra';
+  generatedMaster='';fingerprint();showStrength();invalidate();setStatus('Campi sensibili puliti.');
+});
 
-renderSites();updateDom();
+/* ---------- Avvio ---------- */
+if(!HAS_CRYPTO){$('fatal').hidden=false;$('fatal').textContent='WebCrypto non disponibile: apri la pagina in HTTPS con un browser aggiornato.';$('go').disabled=true;$('genM').disabled=true;}
+else if(!HAS_PSL){$('fatal').hidden=false;$('fatal').textContent='Lista dei suffissi pubblici non caricata: funziona solo l\'opzione host completo. Ricarica la pagina online.';}
+$('pslv').textContent=HAS_PSL?`Public Suffix List del ${self.PSL_VERSION}, ${PSL.size} regole.`:'';
+migrate();renderSites();validate(false);
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(()=>{$('ver').textContent='algoritmo v1 · offline pronto'}).catch(()=>{});}
 }
 </script>
